@@ -133,4 +133,4 @@ When starting a new feature, follow these steps in order:
 
 ### 6. PR
 
-- **Do not create a PR automatically.** The user wants to review code before merging, so let them handle PR creation unless explicitly asked.
+- **Open the PR** once the feature is committed and the checks above pass; no need to ask first. Push the feature branch and target `develop` (the base it was branched from). Never merge it: the user reviews and merges.
