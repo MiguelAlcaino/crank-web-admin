@@ -9,6 +9,8 @@ lerna-debug.log*
 
 node_modules
 .DS_Store
+# Built in the Docker image (Cloud Build); not committed.
+/dist
 dist-ssr
 coverage
 *.local
