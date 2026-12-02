@@ -36,6 +36,8 @@ const emits = defineEmits<{
 
 const roleOptions = [
   { label: 'Super Admin', value: Role.ROLE_SUPER_ADMIN },
+  // Everything Staff can do, limited to the admin sites picked below.
+  { label: 'Admin', value: Role.ROLE_ADMIN_MANAGER },
   { label: 'Staff', value: Role.ROLE_STAFF },
   { label: 'Instructor', value: Role.ROLE_INSTRUCTOR }
 ]
