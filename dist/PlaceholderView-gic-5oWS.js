@@ -1,4 +1,4 @@
-import { d as n, c as r, a as s, t as c, k as i, K as m, o as p } from "./index-K5ttBSFJ.js";
+import { d as n, c as r, a as s, t as c, k as i, K as m, o as p } from "./index-BOHbbpdR.js";
 const d = { class: "text-center py-5" }, l = { class: "text-muted" }, g = /* @__PURE__ */ n({
   __name: "PlaceholderView",
   setup(u) {

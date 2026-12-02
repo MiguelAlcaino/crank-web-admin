@@ -1,4 +1,4 @@
-import { P as e } from "./index-K5ttBSFJ.js";
+import { P as e } from "./index-BOHbbpdR.js";
 const a = e("theme", {
   state: () => ({
     isDark: localStorage.getItem("theme") === "dark" || !localStorage.getItem("theme") && window.matchMedia("(prefers-color-scheme: dark)").matches

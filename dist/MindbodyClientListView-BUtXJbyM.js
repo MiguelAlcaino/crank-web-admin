@@ -1,4 +1,4 @@
-import { aa as R, ac as h, j as p, d as L, D as M, E as q, c as i, a as e, b as x, g as E, w as g, e as d, h as f, t as o, F as w, f as N, x as k, k as I, o as u } from "./index-K5ttBSFJ.js";
+import { aa as R, ac as h, j as p, d as L, D as M, E as q, c as i, a as e, b as x, g as E, w as g, e as d, h as f, t as o, F as w, f as N, x as k, k as I, o as u } from "./index-BOHbbpdR.js";
 const $ = R`
   query AdminMindbodyClients($params: AdminMindbodyClientsParams, $pagination: PaginationInput) {
     mindbodyClients(params: $params, pagination: $pagination) {
