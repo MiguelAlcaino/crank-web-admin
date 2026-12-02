@@ -1,5 +1,5 @@
-import { ac as n, ad as E, P as p, Q as C, r, ae as o } from "./index.dde1f821.js";
-const f = n`
+import { aa as r, ab as p, ac as o, j as s, L as E, M as g, d as C, c as h, o as A } from "./index-BOHbbpdR.js";
+const f = r`
   fragment TransactionRecordListFields on TransactionRecord {
     id
     amount
@@ -18,7 +18,7 @@ const f = n`
       amount
     }
   }
-`, T = n`
+`, m = r`
   fragment TransactionRecordDetailFields on TransactionRecord {
     id
     creditCardChargeId
@@ -49,11 +49,11 @@ const f = n`
       amount
     }
   }
-`, g = n`
+`, D = r`
   mutation RefundTransaction($id: ID!) {
     refundTransaction(id: $id)
   }
-`, A = n`
+`, N = r`
   query TransactionRecords($filter: TransactionRecordFilterInput, $pagination: PaginationInput) {
     transactionRecords(filter: $filter, pagination: $pagination) {
       items {
@@ -68,7 +68,7 @@ const f = n`
     }
   }
   ${f}
-`, h = n`
+`, S = r`
   query TransactionRecord($id: ID!) {
     transactionRecord(id: $id) {
       ...TransactionRecordDetailFields
@@ -88,17 +88,19 @@ const f = n`
       }
     }
   }
-  ${T}
-`, D = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  ${m}
+`, O = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  TRANSACTION_RECORDS_QUERY: A,
-  TRANSACTION_RECORD_QUERY: h
-}, Symbol.toStringTag, { value: "Module" })), N = n`
+  TRANSACTION_RECORDS_QUERY: N,
+  TRANSACTION_RECORD_QUERY: S
+}, Symbol.toStringTag, { value: "Module" })), v = r`
   query TransactionRecords($filter: TransactionRecordFilterInput, $pagination: PaginationInput) {
     transactionRecords(filter: $filter, pagination: $pagination) {
       items {
         ...TransactionRecordListFields
         paymentMethod
+        isPaymentLinkSale
+        paymentLinkTitle
       }
       totalCount
       page
@@ -106,11 +108,13 @@ const f = n`
     }
   }
   ${f}
-`, O = n`
+`, I = r`
   query TransactionRecord($id: ID!) {
     transactionRecord(id: $id) {
       ...TransactionRecordDetailFields
       paymentMethod
+      isPaymentLinkSale
+      paymentLinkTitle
       payfortAuthorizationCode
       serviceExpirationDate
       userCountry
@@ -120,82 +124,95 @@ const f = n`
       refundResponse
     }
   }
-  ${T}
-`, S = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  ${m}
+`, b = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  TRANSACTION_RECORDS_QUERY: N,
-  TRANSACTION_RECORD_QUERY: O
-}, Symbol.toStringTag, { value: "Module" })), v = {
+  TRANSACTION_RECORDS_QUERY: v,
+  TRANSACTION_RECORD_QUERY: I
+}, Symbol.toStringTag, { value: "Module" })), F = {
   "transaction_record.not_found": "The transaction no longer exists",
   "transaction_record.already_refunded": "This transaction has already been refunded",
   "transaction_record.refund_window_expired": "The refund window for this transaction has expired",
   "transaction_record.payfort_refund_failed": "Payfort rejected the refund"
-}, I = "Failed to process refund";
-function F(i) {
-  const s = E(i);
-  return s && v[s] || I;
+}, L = "Failed to process refund";
+function $(t) {
+  const i = p(t);
+  return i && F[i] || L;
 }
-const { TRANSACTION_RECORDS_QUERY: $, TRANSACTION_RECORD_QUERY: b } = p(C.TransactionShoppingCart) ? D : S, L = (i) => {
-  const s = r(null), u = r(null), c = r(!1), l = r(!1), a = r(!1), d = r("");
-  async function _(t, e) {
+const { TRANSACTION_RECORDS_QUERY: U, TRANSACTION_RECORD_QUERY: k } = E(g.TransactionShoppingCart) ? O : b, M = (t) => {
+  const i = s(null), d = s(null), c = s(!1), u = s(!1), a = s(!1), l = s("");
+  async function _(n, e) {
     c.value = !0, a.value = !1;
     try {
-      const { data: R } = await i.query({
-        query: $,
+      const { data: R } = await t.query({
+        query: U,
         variables: {
-          filter: t && Object.keys(t).length > 0 ? t : void 0,
+          filter: n && Object.keys(n).length > 0 ? n : void 0,
           pagination: e
         },
         fetchPolicy: "network-only"
       });
-      s.value = R.transactionRecords;
+      i.value = R.transactionRecords;
     } catch {
-      a.value = !0, d.value = "Failed to load transactions";
+      a.value = !0, l.value = "Failed to load transactions";
     } finally {
       c.value = !1;
     }
   }
-  async function m(t) {
-    c.value = !0, a.value = !1, u.value = null;
+  async function T(n) {
+    c.value = !0, a.value = !1, d.value = null;
     try {
-      const { data: e } = await i.query({
-        query: b,
-        variables: { id: t },
+      const { data: e } = await t.query({
+        query: k,
+        variables: { id: n },
         fetchPolicy: "network-only"
       });
-      u.value = e.transactionRecord;
+      d.value = e.transactionRecord;
     } catch {
-      a.value = !0, d.value = "Failed to load transaction";
+      a.value = !0, l.value = "Failed to load transaction";
     } finally {
       c.value = !1;
     }
   }
-  async function y(t) {
-    l.value = !0, a.value = !1;
+  async function y(n) {
+    u.value = !0, a.value = !1;
     try {
-      const { data: e } = await i.mutate({
-        mutation: g,
-        variables: { id: t }
+      const { data: e } = await t.mutate({
+        mutation: D,
+        variables: { id: n }
       });
-      return !!(e != null && e.refundTransaction);
+      return !!e?.refundTransaction;
     } catch (e) {
-      return a.value = !0, d.value = F(e), !1;
+      return a.value = !0, l.value = $(e), !1;
     } finally {
-      l.value = !1;
+      u.value = !1;
     }
   }
   return {
-    listResult: o(s),
-    detail: o(u),
+    listResult: o(i),
+    detail: o(d),
     isLoading: o(c),
-    isRefunding: o(l),
+    isRefunding: o(u),
     hasError: o(a),
-    errorMessage: o(d),
+    errorMessage: o(l),
     fetchList: _,
-    fetchDetail: m,
+    fetchDetail: T,
     refund: y
   };
-};
+}, q = ["title"], w = /* @__PURE__ */ C({
+  __name: "PaymentLinkBadge",
+  props: {
+    title: {}
+  },
+  setup(t) {
+    return (i, d) => (A(), h("span", {
+      class: "badge text-bg-info",
+      title: t.title || void 0,
+      "data-test": "payment-link-badge"
+    }, " Payment link ", 8, q));
+  }
+});
 export {
-  L as u
+  w as _,
+  M as u
 };
