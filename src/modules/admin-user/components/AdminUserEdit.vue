@@ -44,6 +44,8 @@ const errorModalIsVisible = ref<boolean>(false)
 
 const roleOptions = [
   { label: 'Super Admin', value: Role.ROLE_SUPER_ADMIN },
+  // Everything Staff can do, limited to the admin sites picked below.
+  { label: 'Admin', value: Role.ROLE_ADMIN_MANAGER },
   { label: 'Staff', value: Role.ROLE_STAFF },
   { label: 'Instructor', value: Role.ROLE_INSTRUCTOR }
 ]
@@ -130,6 +132,8 @@ const openModal = () => {
   if (props.adminUser.roles) {
     if (props.adminUser.roles.includes(Role.ROLE_SUPER_ADMIN)) {
       role = Role.ROLE_SUPER_ADMIN
+    } else if (props.adminUser.roles.includes(Role.ROLE_ADMIN_MANAGER)) {
+      role = Role.ROLE_ADMIN_MANAGER
     } else if (props.adminUser.roles.includes(Role.ROLE_STAFF)) {
       role = Role.ROLE_STAFF
     } else if (props.adminUser.roles.includes(Role.ROLE_INSTRUCTOR)) {
