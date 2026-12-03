@@ -62,14 +62,18 @@ function afterUpdateAdminUsers() {
                   <li v-for="role in item.roles" :key="role">{{ role }}</li>
                 </ul>
               </td>
-              <td class="d-flex align-items-center justify-content-center">
-                <div class="me-2">
-                  <AdminUserEdit
-                    :admin-user="item"
-                    @after-update="afterUpdateAdminUsers()"
-                  ></AdminUserEdit>
+              <!-- The flex layout goes on a wrapper: a flex <td> stops being a table cell and
+                   no longer stretches to the row height. -->
+              <td>
+                <div class="d-flex align-items-center justify-content-center">
+                  <div class="me-2">
+                    <AdminUserEdit
+                      :admin-user="item"
+                      @after-update="afterUpdateAdminUsers()"
+                    ></AdminUserEdit>
+                  </div>
+                  <ResetPassword :admin-user="item"></ResetPassword>
                 </div>
-                <ResetPassword :admin-user="item"></ResetPassword>
               </td>
             </tr>
             <tr v-if="adminUsers.length === 0 && !isLoading">
