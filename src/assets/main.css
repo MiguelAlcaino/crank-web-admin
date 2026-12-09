@@ -93,6 +93,28 @@
   width: 100%;
 }
 
+/*
+ * A modal taller than the screen. Bootstrap sizes .modal-dialog-scrollable as a percentage of its
+ * parent, and .modal-wrapper has no height, so the limit never applied: the centred dialog ran off
+ * both ends of the screen with its header, footer and Close button out of reach.
+ * Cap the content to the viewport so its body scrolls instead.
+ */
+.modal-mask .modal-dialog-scrollable .modal-content {
+  max-height: calc(100vh - var(--bs-modal-margin, 0.5rem) * 2);
+}
+
+/*
+ * Modals that are not .modal-dialog-scrollable: let the mask scroll, and centre the wrapper with
+ * auto margins so a tall dialog starts at the top of the screen instead of being cut off above it.
+ */
+.modal-mask {
+  overflow-y: auto;
+}
+
+.modal-mask > .modal-wrapper {
+  margin: auto 0;
+}
+
 body,
 html {
   height: 100%;
