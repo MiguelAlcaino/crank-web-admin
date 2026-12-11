@@ -128,7 +128,7 @@ When starting a new feature, follow these steps in order:
 - **Bump the version** in `package.json` before committing:
   - **Bug fix** (layout fix, typo, broken behavior) → bump **patch** (e.g., `2.2.1` → `2.2.2`)
   - **New feature** (new field, new page, new module) → bump **minor** (e.g., `2.2.1` → `2.3.0`)
-- Run `npm run build` to generate the dist files.
+- Run `npm run build` to check the build passes. `dist/` is not committed: the Docker image builds the app from source in Cloud Build.
 - Stage and commit changes on the feature branch with a clear commit message.
 
 ### 6. PR
