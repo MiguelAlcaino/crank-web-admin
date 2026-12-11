@@ -28,8 +28,7 @@ const STAFF_PAGES: AdminPageName[] = [
   'admin_classes_calendar',
   'admin_class_schedule_config',
   'admin_transactions',
-  'admin_transaction_detail',
-  'admin_settings'
+  'admin_transaction_detail'
 ]
 const ADMIN_PAGES: AdminPageName[] = [
   'admin_class_packages',
