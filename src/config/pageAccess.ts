@@ -3,10 +3,10 @@ import { Role } from '@/utils/userRoles'
 /**
  * The least role that opens each admin page, as the venue asked for it:
  *
- * - Staff: clients, class schedule, class schedule config, transactions, settings, my settings.
+ * - Staff: clients, class schedule, class schedule config, transactions, my settings.
  * - Admin (ROLE_ADMIN_MANAGER): everything Staff has, plus packages, gift cards, staff and room
  *   layouts.
- * - Super Admin: everything.
+ * - Super Admin: everything, including Settings (global to every venue, so super admin only).
  *
  * Roles are compared against the token's roles, which the backend expands through its role
  * hierarchy: a super admin carries ROLE_ADMIN_MANAGER and ROLE_STAFF, an admin carries ROLE_STAFF.
@@ -22,7 +22,6 @@ export const PAGE_ROLES = {
   admin_class_schedule_config: Role.ROLE_STAFF,
   admin_transactions: Role.ROLE_STAFF,
   admin_transaction_detail: Role.ROLE_STAFF,
-  admin_settings: Role.ROLE_STAFF,
 
   // Admin
   admin_class_packages: Role.ROLE_ADMIN_MANAGER,
@@ -40,6 +39,7 @@ export const PAGE_ROLES = {
   admin_instructor_profiles: Role.ROLE_SUPER_ADMIN,
   admin_webhook_events: Role.ROLE_SUPER_ADMIN,
   admin_users: Role.ROLE_SUPER_ADMIN,
+  admin_settings: Role.ROLE_SUPER_ADMIN,
   admin_send_notification: Role.ROLE_SUPER_ADMIN,
   admin_blacklisted_phones: Role.ROLE_SUPER_ADMIN,
   admin_mindbody_clients: Role.ROLE_SUPER_ADMIN
