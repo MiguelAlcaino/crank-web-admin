@@ -4,7 +4,8 @@ import { authService } from '@/services/authService'
 import UnauthorizedView from '@/modules/auth/views/UnauthorizedView.vue'
 import { Role } from '@/utils/userRoles'
 import { AdminFeature, isFeatureAvailable } from '@/config/backendProfile'
-import { hasRequiredRoles } from '@/router/roleGuard'
+import { hasRequiredRoles, isSiteAllowed } from '@/router/roleGuard'
+import { holdsRole, PAGE_ROLES } from '@/config/pageAccess'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -66,19 +67,19 @@ const router = createRouter({
         {
           path: 'gift-cards',
           name: 'admin_gift_cards',
-          meta: { feature: AdminFeature.GiftCards, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.GiftCards, role: PAGE_ROLES.admin_gift_cards },
           component: () => import('@/modules/gift-card/views/GiftCardListView.vue')
         },
         {
           path: 'payment-links',
           name: 'admin_payment_links',
-          meta: { feature: AdminFeature.PaymentLinks, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.PaymentLinks, role: PAGE_ROLES.admin_payment_links },
           component: () => import('@/modules/payment-links/views/PaymentLinkListView.vue')
         },
         {
           path: 'users',
           name: 'admin_users',
-          meta: { feature: AdminFeature.AdminUsers, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.AdminUsers, role: PAGE_ROLES.admin_users },
           component: () => import('@/modules/admin-user/views/AdminUserListView.vue')
         },
         {
@@ -90,38 +91,44 @@ const router = createRouter({
         {
           path: 'webhook-events',
           name: 'admin_webhook_events',
-          meta: { feature: AdminFeature.WebhookEvents, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.WebhookEvents, role: PAGE_ROLES.admin_webhook_events },
           component: () => import('@/modules/webhook-events/views/WebhookEventsView.vue')
         },
         {
           path: 'instructor-profiles',
           name: 'admin_instructor_profiles',
-          meta: { feature: AdminFeature.InstructorProfiles },
+          meta: {
+            feature: AdminFeature.InstructorProfiles,
+            role: PAGE_ROLES.admin_instructor_profiles
+          },
           component: () => import('@/modules/instructor-profile/views/InstructorProfilesView.vue')
         },
         {
           path: 'session-types',
           name: 'admin_session_types',
-          meta: { feature: AdminFeature.SessionTypes, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.SessionTypes, role: PAGE_ROLES.admin_session_types },
           component: () => import('@/modules/session-type/views/SessionTypesView.vue')
         },
         {
           path: 'class-packages/:site',
           name: 'admin_class_packages',
-          meta: { feature: AdminFeature.ClassPackages, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.ClassPackages, role: PAGE_ROLES.admin_class_packages },
           component: () => import('@/modules/products/views/ClassPackageListView.vue')
         },
         {
           // Packages on crank-payments main's local Product entity; class-packages is KAN-231's.
           path: 'products/:site',
           name: 'admin_products',
-          meta: { feature: AdminFeature.AdminProducts, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.AdminProducts, role: PAGE_ROLES.admin_products },
           component: () => import('@/modules/admin-products/views/AdminProductListView.vue')
         },
         {
           path: 'class-schedule-config/:site',
           name: 'admin_class_schedule_config',
-          meta: { feature: AdminFeature.ClassScheduleConfig, role: Role.ROLE_SUPER_ADMIN },
+          meta: {
+            feature: AdminFeature.ClassScheduleConfig,
+            role: PAGE_ROLES.admin_class_schedule_config
+          },
           component: () =>
             import('@/modules/class-schedule-config/views/ClassScheduleConfigView.vue')
         },
@@ -134,19 +141,19 @@ const router = createRouter({
         {
           path: 'room-layout/:site',
           name: 'admin_room_layout_list',
-          meta: { feature: AdminFeature.RoomLayouts, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.RoomLayouts, role: PAGE_ROLES.admin_room_layout_list },
           component: () => import('@/modules/room-layout/views/RoomLayoutListView.vue')
         },
         {
           path: 'room-layout/create',
           name: 'admin_room_layout_create',
-          meta: { feature: AdminFeature.RoomLayouts, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.RoomLayouts, role: PAGE_ROLES.admin_room_layout_create },
           component: () => import('@/modules/room-layout/views/RoomLayoutView.vue')
         },
         {
           path: 'room-layout/edit/:id',
           name: 'admin_room_layout_edit',
-          meta: { feature: AdminFeature.RoomLayouts, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.RoomLayouts, role: PAGE_ROLES.admin_room_layout_edit },
           component: () => import('@/modules/room-layout/views/RoomLayoutView.vue')
         },
         {
@@ -172,13 +179,13 @@ const router = createRouter({
         {
           path: 'transactions',
           name: 'admin_transactions',
-          meta: { feature: AdminFeature.Transactions, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.Transactions, role: PAGE_ROLES.admin_transactions },
           component: () => import('@/modules/transaction-records/views/TransactionListView.vue')
         },
         {
           path: 'transactions/:id',
           name: 'admin_transaction_detail',
-          meta: { feature: AdminFeature.Transactions, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.Transactions, role: PAGE_ROLES.admin_transaction_detail },
           component: () => import('@/modules/transaction-records/views/TransactionDetailView.vue')
         },
         {
@@ -219,7 +226,7 @@ const router = createRouter({
           name: 'admin_customer_gift_cards',
           meta: {
             feature: AdminFeature.CustomerGiftCards,
-            role: Role.ROLE_SUPER_ADMIN,
+            role: PAGE_ROLES.admin_customer_gift_cards,
             title: 'Pending Gift Cards'
           },
           component: () =>
@@ -230,31 +237,34 @@ const router = createRouter({
         {
           path: 'mindbody-clients',
           name: 'admin_mindbody_clients',
-          meta: { feature: AdminFeature.MindbodyClients, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.MindbodyClients, role: PAGE_ROLES.admin_mindbody_clients },
           component: () => import('@/modules/mindbody-clients/views/MindbodyClientListView.vue')
         },
         {
           path: 'mindbody-staff',
           name: 'admin_mindbody_staff',
-          meta: { feature: AdminFeature.MindbodyStaff, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.MindbodyStaff, role: PAGE_ROLES.admin_mindbody_staff },
           component: () => import('@/modules/mindbody-staff/views/MindbodyStaffView.vue')
         },
         {
           path: 'settings',
           name: 'admin_settings',
-          meta: { feature: AdminFeature.SystemSettings, role: Role.ROLE_SUPER_ADMIN },
+          meta: { feature: AdminFeature.SystemSettings, role: PAGE_ROLES.admin_settings },
           component: () => import('@/modules/system-settings/views/SystemSettingsView.vue')
         },
         {
           path: 'blacklisted-phones',
           name: 'admin_blacklisted_phones',
-          meta: { feature: AdminFeature.Blacklist },
+          meta: { feature: AdminFeature.Blacklist, role: PAGE_ROLES.admin_blacklisted_phones },
           component: () => import('@/modules/mobile-number-blacklist/views/BlacklistView.vue')
         },
         {
           path: 'send-notification',
           name: 'admin_send_notification',
-          meta: { feature: AdminFeature.PushNotifications, role: Role.ROLE_SUPER_ADMIN },
+          meta: {
+            feature: AdminFeature.PushNotifications,
+            role: PAGE_ROLES.admin_send_notification
+          },
           component: () => import('@/modules/push-notifications/views/SendPushNotificationView.vue')
         }
       ]
@@ -386,20 +396,15 @@ router.beforeEach(async (to, from, next) => {
     next({ name: 'admin_login', query: { redirect: to.fullPath } })
   } else if (!hasRequiredRoles(to.matched, user?.roles ?? [])) {
     next({ name: 'admin_dashboard' })
+  } else if (user && !isSiteAllowed(to.params, user.adminSites ?? [])) {
+    // A per-site page (e.g. /admin/room-layout/dubai) for a site the admin is not linked to
+    next({ name: 'unauthorized' })
   } else if (authRequired && user) {
     const requiredRole = (to.meta.role || null) as Role | null
 
     if (requiredRole) {
-      let hasRole = false
-
-      for (let index = 0; index < user.roles.length; index++) {
-        if (requiredRole === user.roles[index]) {
-          hasRole = true
-          break
-        }
-      }
-
-      if (!hasRole) {
+      // A super admin holds the Admin and Staff roles too, and an Admin the Staff one.
+      if (!holdsRole(user.roles, requiredRole)) {
         next({ name: 'unauthorized' })
       } else {
         next()
