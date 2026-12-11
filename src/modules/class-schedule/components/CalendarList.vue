@@ -2,7 +2,7 @@
 import type { ApiService } from '@/services/apiService'
 import { ERROR_UNKNOWN } from '@/utils/errorMessages'
 import dayjs from 'dayjs'
-import { inject, onMounted, ref } from 'vue'
+import { computed, inject, onMounted, ref } from 'vue'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 import ModalComponent from '@/modules/shared/components/ModalComponent.vue'
@@ -13,20 +13,19 @@ import ShowCancelledClasses from '@/modules/class-schedule/components/ShowCancel
 import type { CalendarListClass } from '../interfaces'
 import type { SiteEnum } from '@/modules/shared/interfaces'
 import { useCalendarList } from '../composables/useCalendarList'
+import { getWeekRange, getWeekStartDayForSite } from '../utils/siteWeek'
 
 const apiService = inject<ApiService>('gqlApiService')!
 const { weekDays, sites, selectedSite, isLoadingSites, getAvailableSites } =
   useCalendarList(apiService)
 
-dayjs.Ls.en.weekStart = 1
+// Qatar's week runs Sunday to Saturday, the UAE sites' Monday to Sunday.
+const weekStartDay = computed(() => getWeekStartDayForSite(selectedSite.value))
 
 const isLoading = ref<boolean>(false)
 const errorModalIsVisible = ref<boolean>(false)
 
-const dateRange = ref<[Date, Date]>([
-  dayjs(Date()).startOf('week').toDate(),
-  dayjs(Date()).endOf('week').toDate()
-])
+const dateRange = ref<[Date, Date]>(getWeekRange(new Date(), weekStartDay.value))
 
 const weekSelectorIsVisible = ref<boolean>(false)
 
@@ -49,10 +48,7 @@ onMounted(async () => {
   if (selectedSite.value) {
     checkIfAllClassAreSynchronized()
 
-    if (props.initialDate) {
-      const d = dayjs(props.initialDate)
-      dateRange.value = [d.startOf('week').toDate(), d.endOf('week').toDate()]
-    }
+    dateRange.value = getWeekRange(props.initialDate ?? new Date(), weekStartDay.value)
 
     await getCalendarClasses(!!props.initialClassId)
 
@@ -127,19 +123,13 @@ async function getCalendarClasses(preserveSelection = false): Promise<void> {
 }
 
 function goToPrevWeek(): void {
-  const date = dayjs(dateRange.value[0])
-
-  dateRange.value[0] = date.subtract(1, 'weeks').startOf('week').toDate()
-  dateRange.value[1] = date.subtract(1, 'weeks').endOf('week').toDate()
+  dateRange.value = getWeekRange(dayjs(dateRange.value[0]).subtract(1, 'weeks'), weekStartDay.value)
 
   getCalendarClasses()
 }
 
 function goToNextWeek(): void {
-  const date = dayjs(dateRange.value[0])
-
-  dateRange.value[0] = date.add(1, 'weeks').startOf('week').toDate()
-  dateRange.value[1] = date.add(1, 'weeks').endOf('week').toDate()
+  dateRange.value = getWeekRange(dayjs(dateRange.value[0]).add(1, 'weeks'), weekStartDay.value)
 
   getCalendarClasses()
 }
@@ -150,6 +140,9 @@ function selectClass(classId: string | null, classDate?: Date | null): void {
 }
 
 function onAfterChangingSite(): void {
+  // Sites can start the week on different days: re-align to the new site's week, anchored mid-week
+  // so the shown week overlaps the previous one as much as possible.
+  dateRange.value = getWeekRange(dayjs(dateRange.value[0]).add(3, 'day'), weekStartDay.value)
   getCalendarClasses()
 }
 
@@ -184,6 +177,7 @@ function initIntervalCheckSynchronizationClasses() {
 }
 
 const handleDate = () => {
+  dateRange.value = getWeekRange(dateRange.value[0], weekStartDay.value)
   getCalendarClasses()
 }
 
@@ -243,6 +237,7 @@ function scrollToTodayClass() {
         <VueDatePicker
           v-model="dateRange"
           week-picker
+          :week-start="weekStartDay"
           :enable-time-picker="false"
           :clearable="false"
           :format="format"
