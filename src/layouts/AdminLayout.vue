@@ -8,6 +8,8 @@ import { useAvailableSites } from '@/modules/shared/composables/useAvailableSite
 import AdminToast from '@/modules/shared/components/AdminToast.vue'
 import { useThemeStore } from '@/stores/themeStore'
 import { AdminFeature, isFeatureAvailable as can } from '@/config/backendProfile'
+import { canOpenPage, type AdminPageName } from '@/config/pageAccess'
+import { filterToAdminSites } from '@/config/siteAccess'
 
 const route = useRoute()
 const themeStore = useThemeStore()
@@ -16,8 +18,12 @@ const apolloClient = newAuthenticatedApolloClient(gqlUrl)
 const { sites: availableSites, fetchSites } = useAvailableSites(apolloClient)
 
 const user = computed(() => authService.getUser())
+// Only the admin's own sites: every site for a super admin, the linked ones otherwise.
 const sites = computed(() =>
-  availableSites.value.map((s) => ({ serviceKey: s.code, name: s.name }))
+  filterToAdminSites(availableSites.value, user.value?.adminSites ?? []).map((s) => ({
+    serviceKey: s.code,
+    name: s.name
+  }))
 )
 
 onMounted(fetchSites)
@@ -26,12 +32,9 @@ function hasRole(role: Role): boolean {
   return authService.userHasRole(role)
 }
 
-function isSuperAdmin(): boolean {
-  return hasRole(Role.ROLE_SUPER_ADMIN)
-}
-
-function isStaffOrAbove(): boolean {
-  return hasRole(Role.ROLE_STAFF) || hasRole(Role.ROLE_SUPER_ADMIN)
+/** Whether the admin's roles open the page, per the role map in pageAccess.ts. */
+function canOpen(page: AdminPageName): boolean {
+  return canOpenPage(page, user.value?.roles ?? [])
 }
 
 /** ROLE_DEVELOPER is standalone: super admins do not carry it unless granted. */
@@ -96,9 +99,11 @@ async function logout() {
             </button>
           </li>
 
-          <!-- Clients (STAFF or above) -->
+          <!-- Clients -->
           <li
-            v-if="can(AdminFeature.CustomersList) && isStaffOrAbove() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.CustomersList) && canOpen('admin_customers') && !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -110,9 +115,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Class Schedule (STAFF or above) -->
+          <!-- Class Schedule -->
           <li
-            v-if="can(AdminFeature.ClassesCalendar) && isStaffOrAbove() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.ClassesCalendar) &&
+              canOpen('admin_classes_calendar') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -124,9 +133,11 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Transactions (SUPER_ADMIN) -->
+          <!-- Transactions -->
           <li
-            v-if="can(AdminFeature.Transactions) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.Transactions) && canOpen('admin_transactions') && !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -166,9 +177,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Class Schedule Config dropdown (SUPER_ADMIN) -->
+          <!-- Class Schedule Config dropdown -->
           <li
-            v-if="can(AdminFeature.ClassScheduleConfig) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.ClassScheduleConfig) &&
+              canOpen('admin_class_schedule_config') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <a
@@ -179,7 +194,9 @@ async function logout() {
             >
               Class Schedule Config
               <template v-for="site in sites" :key="site.serviceKey">
-                <span v-if="isActiveWithParam('admin_class_schedule_config', 'site', site.serviceKey)">
+                <span
+                  v-if="isActiveWithParam('admin_class_schedule_config', 'site', site.serviceKey)"
+                >
                   {{ site.name }}
                 </span>
               </template>
@@ -196,9 +213,13 @@ async function logout() {
             </div>
           </li>
 
-          <!-- Room Layout Config dropdown (SUPER_ADMIN) -->
+          <!-- Room Layout Config dropdown -->
           <li
-            v-if="can(AdminFeature.RoomLayouts) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.RoomLayouts) &&
+              canOpen('admin_room_layout_list') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <a
@@ -226,9 +247,13 @@ async function logout() {
             </div>
           </li>
 
-          <!-- Packages dropdown (SUPER_ADMIN) -->
+          <!-- Packages dropdown -->
           <li
-            v-if="can(AdminFeature.ClassPackages) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.ClassPackages) &&
+              canOpen('admin_class_packages') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <a
@@ -256,9 +281,9 @@ async function logout() {
             </div>
           </li>
 
-          <!-- Packages on main's local Product entity, per site (SUPER_ADMIN) -->
+          <!-- Packages on main's local Product entity, per site -->
           <li
-            v-if="can(AdminFeature.AdminProducts) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="can(AdminFeature.AdminProducts) && canOpen('admin_products') && !sidebarCollapsed"
             class="nav-item"
           >
             <a
@@ -286,9 +311,9 @@ async function logout() {
             </div>
           </li>
 
-          <!-- Gift Card (SUPER_ADMIN) -->
+          <!-- Gift Card -->
           <li
-            v-if="can(AdminFeature.GiftCards) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="can(AdminFeature.GiftCards) && canOpen('admin_gift_cards') && !sidebarCollapsed"
             class="nav-item"
           >
             <RouterLink
@@ -300,9 +325,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Pending Gift Cards (SUPER_ADMIN) -->
+          <!-- Pending Gift Cards -->
           <li
-            v-if="can(AdminFeature.CustomerGiftCards) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.CustomerGiftCards) &&
+              canOpen('admin_customer_gift_cards') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -314,9 +343,11 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Payment Link (SUPER_ADMIN) -->
+          <!-- Payment Link -->
           <li
-            v-if="can(AdminFeature.PaymentLinks) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.PaymentLinks) && canOpen('admin_payment_links') && !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -328,9 +359,11 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Session Types (SUPER_ADMIN) -->
+          <!-- Session Types -->
           <li
-            v-if="can(AdminFeature.SessionTypes) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.SessionTypes) && canOpen('admin_session_types') && !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -342,9 +375,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Instructor Profiles (SUPER_ADMIN) -->
+          <!-- Instructor Profiles -->
           <li
-            v-if="can(AdminFeature.InstructorProfiles) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.InstructorProfiles) &&
+              canOpen('admin_instructor_profiles') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -356,9 +393,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Mindbody Staff (SUPER_ADMIN) -->
+          <!-- Mindbody Staff -->
           <li
-            v-if="can(AdminFeature.MindbodyStaff) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.MindbodyStaff) &&
+              canOpen('admin_mindbody_staff') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -370,9 +411,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Webhook Events (SUPER_ADMIN) -->
+          <!-- Webhook Events -->
           <li
-            v-if="can(AdminFeature.WebhookEvents) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.WebhookEvents) &&
+              canOpen('admin_webhook_events') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -384,9 +429,9 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Admins (SUPER_ADMIN) -->
+          <!-- Admins -->
           <li
-            v-if="can(AdminFeature.AdminUsers) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="can(AdminFeature.AdminUsers) && canOpen('admin_users') && !sidebarCollapsed"
             class="nav-item"
           >
             <RouterLink
@@ -398,9 +443,11 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Settings (SUPER_ADMIN) -->
+          <!-- Settings -->
           <li
-            v-if="can(AdminFeature.SystemSettings) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.SystemSettings) && canOpen('admin_settings') && !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -412,9 +459,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Send Notification (SUPER_ADMIN) -->
+          <!-- Send Notification -->
           <li
-            v-if="can(AdminFeature.PushNotifications) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.PushNotifications) &&
+              canOpen('admin_send_notification') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -437,9 +488,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Blacklisted phones (STAFF or above) -->
+          <!-- Blacklisted phones -->
           <li
-            v-if="can(AdminFeature.Blacklist) && isStaffOrAbove() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.Blacklist) &&
+              canOpen('admin_blacklisted_phones') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
@@ -451,9 +506,13 @@ async function logout() {
             </RouterLink>
           </li>
 
-          <!-- Report - MB Clients (SUPER_ADMIN) -->
+          <!-- Report - MB Clients -->
           <li
-            v-if="can(AdminFeature.MindbodyClients) && isSuperAdmin() && !sidebarCollapsed"
+            v-if="
+              can(AdminFeature.MindbodyClients) &&
+              canOpen('admin_mindbody_clients') &&
+              !sidebarCollapsed
+            "
             class="nav-item"
           >
             <RouterLink
