@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { inject, onMounted, ref } from 'vue'
+import { holdsRole } from '@/config/pageAccess'
 import type { ApiService } from '@/services/apiService'
 import { authService } from '@/services/authService'
 import { ERROR_UNKNOWN } from '@/utils/errorMessages'
@@ -23,7 +24,8 @@ const errorModalIsVisible = ref<boolean>(false)
 const userCanSyncClasses = ref<boolean>(false)
 
 onMounted(async () => {
-  userCanSyncClasses.value = authService.userHasRole(Role.ROLE_SUPER_ADMIN)
+  // Admins and, through them, super admins
+  userCanSyncClasses.value = holdsRole(authService.getUser()?.roles ?? [], Role.ROLE_ADMIN_MANAGER)
 })
 
 async function syncAllClasses() {
