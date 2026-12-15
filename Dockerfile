@@ -19,8 +19,9 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install
+# Install exactly the lockfile. No audit: it only prints a vulnerability report (Dependabot covers
+# that on GitHub) and it took about 2.5 of the 4 minutes the install used to take.
+RUN npm ci --no-audit --no-fund
 
 # Copy source code
 COPY . .
