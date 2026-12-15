@@ -16,9 +16,12 @@ interface Props {
 </script>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 
 import { secondsToMMSS } from '@/utils/utility-functions'
+
+// ApexCharts is ~520 kB: loaded with the first chart rather than with the app.
+const Apexchart = defineAsyncComponent(() => import('vue3-apexcharts'))
 
 const props = withDefaults(defineProps<Props>(), {
   chartPoints: () => []

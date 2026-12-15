@@ -40,6 +40,29 @@ export default ({ mode }: Pick<ConfigEnv, 'mode'>) => {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url))
       }
+    },
+    build: {
+      // The largest chunk left is ApexCharts (~520 kB), a single library that cannot be split
+      // further and is only loaded with the first chart (WorkoutSummaryChart).
+      chunkSizeWarningLimit: 600,
+      rollupOptions: {
+        output: {
+          // The dependencies loaded with every page, in a few chunks that only change when a
+          // dependency does, so a deploy does not make browsers download them again.
+          manualChunks(id) {
+            if (!id.includes('/node_modules/')) return undefined
+            if (/\/node_modules\/(@vue|vue|vue-router|pinia)\//.test(id)) return 'vendor-vue'
+            if (
+              /\/node_modules\/(@apollo|graphql|graphql-tag|@wry|optimism|zen-observable[^/]*)\//.test(
+                id
+              )
+            ) {
+              return 'vendor-apollo'
+            }
+            return undefined
+          }
+        }
+      }
     }
   })
 }
