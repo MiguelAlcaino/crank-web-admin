@@ -13,6 +13,9 @@ ENV VITE_CRANK_REST_SERVER_URL=${VITE_CRANK_REST_SERVER_URL}
 ENV VITE_CRANK_GRAPHQL_SERVER_URL=${VITE_CRANK_GRAPHQL_SERVER_URL}
 ENV VITE_BACKEND_PROFILE=${VITE_BACKEND_PROFILE}
 
+# npm and npx would otherwise print a "new major version of npm" notice in every build.
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+
 # Set working directory
 WORKDIR /app
 
