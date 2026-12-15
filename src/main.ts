@@ -34,7 +34,6 @@ import { useThemeStore } from '@/stores/themeStore'
 
 import SimpleTypeahead from 'vue3-simple-typeahead'
 import { appStore } from './stores/appStorage'
-import VueApexCharts from 'vue3-apexcharts'
 import { SiteEnum } from './modules/shared/interfaces'
 
 startApp()
@@ -62,7 +61,6 @@ async function startApp() {
     .use(router)
     .use(SimpleTypeahead)
     .use(ContextMenu)
-    .use(VueApexCharts)
     .component('Popper', Popper)
 
   useThemeStore().initTheme()

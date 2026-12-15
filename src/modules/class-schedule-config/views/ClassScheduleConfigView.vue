@@ -459,29 +459,3 @@ function extractDifferentCapacities(items: ClassSchedule[]) {
   </ModalComponent>
 </template>
 
-<style scoped>
-. .form-check-input:indeterminate ~ .form-check-label::before {
-  background-color: #ff7f61 !important;
-  border-color: #ff7f61 !important;
-}
-
-. .form-check-input:checked ~ .form-check-label::before {
-  background-color: #ff7f61 !important;
-  border-color: #ff7f61 !important;
-}
-
-. .form-check-input:checked:focus ~ .form-check-label::before {
-  box-shadow: 0 0 0 1px #fff, 0 0 0 0.2rem #ff7f61;
-  border-color: #ff7f61 !important;
-}
-
-. .form-check-input:focus ~ .form-check-label::before {
-  box-shadow: 0 0 0 1px #fff, 0 0 0 0.2rem rgba(0, 0, 0, 0.25);
-  border-color: #ff7f61 !important;
-}
-
-. .form-check-input:active ~ .form-check-label::before {
-  background-color: #ffc6b9;
-  border-color: #ff7f61 !important;
-}
-</style>

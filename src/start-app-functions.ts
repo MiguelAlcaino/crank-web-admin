@@ -11,7 +11,6 @@ import 'bootstrap-icons/font/bootstrap-icons.css'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import { createPinia } from 'pinia'
 import { createApp, h, provide } from 'vue'
-import VueApexCharts from 'vue3-apexcharts'
 import SimpleTypeahead from 'vue3-simple-typeahead'
 import 'vue3-simple-typeahead/dist/vue3-simple-typeahead.css'
 import './assets/main.css'
@@ -177,7 +176,7 @@ export const startCalendarApp = async function (
     render: () => h(ClassScheduleView)
   })
 
-  app.use(createPinia()).use(router).use(VueApexCharts).use(SimpleTypeahead)
+  app.use(createPinia()).use(router).use(SimpleTypeahead)
   useAuthenticationStore().setSession(token)
 
   app.mount(appDiv)
@@ -240,7 +239,7 @@ export const startCustomerProfileApp = async function (
     render: () => h(CustomerProfileView)
   })
 
-  app.use(createPinia()).use(router).use(SimpleTypeahead).use(VueApexCharts).use(ContextMenu)
+  app.use(createPinia()).use(router).use(SimpleTypeahead).use(ContextMenu)
   useAuthenticationStore().setSession(token)
 
   app.mount(appDiv)
