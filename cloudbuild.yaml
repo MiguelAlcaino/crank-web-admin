@@ -26,8 +26,9 @@ steps:
       - 'push'
       - 'me-central1-docker.pkg.dev/$PROJECT_ID/crank-web-admin/crank-web-admin:latest'
 
-  # Deploy to Cloud Run
-  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  # Deploy to Cloud Run. cloud-builders/gcloud is already cached on Cloud Build's workers; the
+  # cloud-sdk image took ~85 s to download on every build, for a ~12 s deploy.
+  - name: 'gcr.io/cloud-builders/gcloud'
     entrypoint: gcloud
     args:
       - 'run'
